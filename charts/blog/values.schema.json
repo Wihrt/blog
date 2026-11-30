@@ -82,6 +82,74 @@
       "title": "fullnameOverride",
       "type": "string"
     },
+    "gateway": {
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {
+          "additionalProperties": true,
+          "description": "Annotations set on the ListenerSet (e.g. cert-manager).",
+          "required": [],
+          "title": "annotations"
+        },
+        "enabled": {
+          "default": false,
+          "description": "Expose the blog through a Gateway API ListenerSet and HTTPRoute instead\nof the Ingress. Mutually exclusive with `ingress.enabled`.",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "host": {
+          "default": "",
+          "description": "Hostname served by the listener. Required when enabled.",
+          "title": "host",
+          "type": "string"
+        },
+        "parentRef": {
+          "additionalProperties": false,
+          "description": "Gateway the ListenerSet attaches to.",
+          "properties": {
+            "name": {
+              "default": "traefik",
+              "description": "Gateway name.",
+              "title": "name",
+              "type": "string"
+            },
+            "namespace": {
+              "default": "traefik",
+              "description": "Gateway namespace.",
+              "title": "namespace",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "namespace"
+          ],
+          "title": "parentRef",
+          "type": "object"
+        },
+        "port": {
+          "default": 8443,
+          "description": "Listener port (the Gateway's websecure entrypoint port).",
+          "title": "port",
+          "type": "integer"
+        },
+        "tlsSecretName": {
+          "default": "",
+          "description": "Secret holding the TLS certificate. Required when enabled.",
+          "title": "tlsSecretName",
+          "type": "string"
+        }
+      },
+      "required": [
+        "enabled",
+        "host",
+        "tlsSecretName",
+        "parentRef",
+        "port"
+      ],
+      "title": "gateway",
+      "type": "object"
+    },
     "gatus": {
       "additionalProperties": false,
       "properties": {
@@ -823,6 +891,7 @@
     "service",
     "containerPort",
     "ingress",
+    "gateway",
     "resources",
     "livenessProbe",
     "readinessProbe",

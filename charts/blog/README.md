@@ -30,6 +30,14 @@ Static blog served by Caddy, built with Hugo
 | extraVolumeMounts | list | `[]` | Extra volume mounts. |
 | extraVolumes | list | `[]` | Extra volumes. `/tmp` is always mounted because the root filesystem is read-only and Caddy needs a writable XDG directory. |
 | fullnameOverride | string | `"blog"` | Override the full generated resource name. |
+| gateway.annotations | object | `{}` | Annotations set on the ListenerSet (e.g. cert-manager). |
+| gateway.enabled | bool | `false` | Expose the blog through a Gateway API ListenerSet and HTTPRoute instead of the Ingress. Mutually exclusive with `ingress.enabled`. |
+| gateway.host | string | `""` | Hostname served by the listener. Required when enabled. |
+| gateway.parentRef | object | `{"name":"traefik","namespace":"traefik"}` | Gateway the ListenerSet attaches to. |
+| gateway.parentRef.name | string | `"traefik"` | Gateway name. |
+| gateway.parentRef.namespace | string | `"traefik"` | Gateway namespace. |
+| gateway.port | int | `8443` | Listener port (the Gateway's websecure entrypoint port). |
+| gateway.tlsSecretName | string | `""` | Secret holding the TLS certificate. Required when enabled. |
 | gatus.conditions | list | `["[STATUS] == 200","[RESPONSE_TIME] < 400"]` | Conditions the response must satisfy. |
 | gatus.enabled | bool | `true` | Create a GatusEndpoint for external uptime monitoring. |
 | gatus.group | string | `"external"` | Endpoint group. |

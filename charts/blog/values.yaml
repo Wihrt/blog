@@ -75,6 +75,27 @@ ingress:
     - secretName: blog-tls
       hosts:
         - blog.brokenbymega.ovh
+gateway:
+  # -- Expose the blog through a Gateway API ListenerSet and HTTPRoute instead
+  # of the Ingress. Mutually exclusive with `ingress.enabled`.
+  enabled: false
+  # -- Hostname served by the listener. Required when enabled.
+  host: ""
+  # -- Secret holding the TLS certificate. Required when enabled.
+  tlsSecretName: ""
+  # -- Gateway the ListenerSet attaches to.
+  parentRef:
+    # -- Gateway name.
+    name: traefik
+    # -- Gateway namespace.
+    namespace: traefik
+  # -- Listener port (the Gateway's websecure entrypoint port).
+  port: 8443
+  # @schema
+  # additionalProperties: true
+  # @schema
+  # -- Annotations set on the ListenerSet (e.g. cert-manager).
+  annotations: {}
 # -- Resource requests and limits. A static file server needs very little; no
 # CPU limit on purpose, so a traffic spike is not throttled.
 resources:

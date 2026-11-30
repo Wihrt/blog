@@ -1,4 +1,4 @@
-{{- if and .Values.gatus.enabled .Values.ingress.enabled -}}
+{{- if and .Values.gatus.enabled (or .Values.ingress.enabled .Values.gateway.enabled) -}}
 {{- $host := include "blog.primaryHost" . -}}
 {{- if $host -}}
 apiVersion: monitoring.gatus.io/v1alpha1
