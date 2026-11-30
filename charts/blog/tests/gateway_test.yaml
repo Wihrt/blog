@@ -1,0 +1,101 @@
+---
+suite: gateway
+tests:
+  - it: renders nothing by default
+    template: gateway.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders a ListenerSet and an HTTPRoute when enabled
+    template: gateway.yaml
+    set:
+      ingress.enabled: false
+      gateway.enabled: true
+      gateway.host: blog.example.com
+      gateway.tlsSecretName: blog-tls
+      gateway.annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+    asserts:
+      - hasDocuments:
+          count: 2
+      - documentIndex: 0
+        isKind:
+          of: ListenerSet
+      - documentIndex: 0
+        equal:
+          path: spec.listeners[0].name
+          value: https
+      - documentIndex: 0
+        equal:
+          path: spec.listeners[0].port
+          value: 8443
+      - documentIndex: 0
+        equal:
+          path: spec.listeners[0].hostname
+          value: blog.example.com
+      - documentIndex: 0
+        equal:
+          path: spec.listeners[0].tls.certificateRefs[0].name
+          value: blog-tls
+      - documentIndex: 0
+        equal:
+          path: spec.listeners[0].allowedRoutes.namespaces.from
+          value: Same
+      - documentIndex: 0
+        equal:
+          path: spec.parentRef.name
+          value: traefik
+      - documentIndex: 0
+        equal:
+          path: spec.parentRef.namespace
+          value: traefik
+      - documentIndex: 0
+        equal:
+          path: metadata.annotations["cert-manager.io/cluster-issuer"]
+          value: letsencrypt-prod
+      - documentIndex: 0
+        equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: blog
+      - documentIndex: 1
+        isKind:
+          of: HTTPRoute
+      - documentIndex: 1
+        equal:
+          path: spec.parentRefs[0].kind
+          value: ListenerSet
+      - documentIndex: 1
+        equal:
+          path: spec.parentRefs[0].sectionName
+          value: https
+      - documentIndex: 1
+        equal:
+          path: spec.hostnames[0]
+          value: blog.example.com
+      - documentIndex: 1
+        equal:
+          path: spec.rules[0].backendRefs[0].port
+          value: 8080
+
+  - it: refuses ingress and gateway enabled together
+    template: gateway.yaml
+    set:
+      ingress.enabled: true
+      gateway.enabled: true
+      gateway.host: blog.example.com
+      gateway.tlsSecretName: blog-tls
+    asserts:
+      - failedTemplate: {}
+
+  - it: derives the gatus check from the gateway host
+    template: gatus.yaml
+    set:
+      ingress.enabled: false
+      gateway.enabled: true
+      gateway.host: blog.example.com
+      gateway.tlsSecretName: blog-tls
+    asserts:
+      - equal:
+          path: spec.url
+          value: https://blog.example.com/healthz

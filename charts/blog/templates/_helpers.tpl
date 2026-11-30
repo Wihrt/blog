@@ -57,7 +57,11 @@ but a chart version while the running workload is still resolved by digest.
 {{- end -}}
 {{- end }}
 
-{{/* Primary ingress host, reused by the Gatus endpoint. */}}
+{{/* Primary host (gateway or ingress), reused by the Gatus endpoint. */}}
 {{- define "blog.primaryHost" -}}
+{{- if .Values.gateway.enabled -}}
+{{- .Values.gateway.host -}}
+{{- else -}}
 {{- with (first .Values.ingress.hosts) -}}{{ .host }}{{- end -}}
+{{- end -}}
 {{- end }}

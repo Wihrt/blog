@@ -11,9 +11,13 @@ Image:
 
 URL:
   https://{{ include "blog.primaryHost" . }}
+{{- else if .Values.gateway.enabled }}
+
+URL:
+  https://{{ .Values.gateway.host }}
 {{- else }}
 
-No Ingress. Reach it with:
+No Ingress or Gateway. Reach it with:
   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "blog.fullname" . }} 8080:{{ .Values.service.port }}
 {{- end }}
 
