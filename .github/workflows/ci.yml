@@ -121,7 +121,9 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Room for a cold external-link pass (about 11 minutes once the lychee
+    # cache has expired), so the job finishes and saves that cache.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -171,7 +173,11 @@ jobs:
         # or block their address ranges, none of which says anything about this
         # repository -- the first release failed on the theme's own footer link
         # being unreachable from a runner while serving 200 everywhere else.
+        # Bounded on its own and allowed to fail: a slow external pass must not
+        # cancel the job and, with it, the checks that do gate the pipeline.
         if: always()
+        continue-on-error: true
+        timeout-minutes: 15
         run: |
           {
             echo "## External links"
