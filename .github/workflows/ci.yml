@@ -168,23 +168,34 @@ jobs:
           restore-keys: |
             lychee-
 
-      - name: Report unreachable external links
+      - name: Report unreachable external links in changed posts
         # Never blocking. An external site can be down, rate-limit CI runners,
         # or block their address ranges, none of which says anything about this
         # repository -- the first release failed on the theme's own footer link
         # being unreachable from a runner while serving 200 everywhere else.
-        # Bounded on its own and allowed to fail: a slow external pass must not
-        # cancel the job and, with it, the checks that do gate the pipeline.
-        if: always()
+        # Only the posts this pull request adds or changes: the whole site (about
+        # 4,000 unique URLs) took over ten minutes whenever the cache had
+        # expired, for a report that blocks nothing. The whole site is checked
+        # weekly by links-weekly.yml. --scheme keeps lychee on http(s) links, the
+        # relative ones being covered by the internal check above.
+        if: always() && github.event_name == 'pull_request'
         continue-on-error: true
         timeout-minutes: 15
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          mapfile -t posts < <(git diff --name-only --diff-filter=AM "$BASE_SHA" HEAD -- 'content/*.md' 'content/**/*.md')
           {
-            echo "## External links"
+            echo "## External links (changed posts)"
             echo
-            echo '```'
-            mise run links:external 2>&1 | tail -40
-            echo '```'
+            if [ "${#posts[@]}" -eq 0 ]; then
+              echo "No post changed: the whole site is checked weekly (links-weekly.yml)."
+            else
+              echo '```'
+              lychee --config lychee.toml --scheme https --scheme http --no-progress "${posts[@]}" 2>&1 | tail -40 || true
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
