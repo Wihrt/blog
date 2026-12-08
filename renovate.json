@@ -12,34 +12,30 @@
   "commitMessagePrefix": "chore(deps):",
   "packageRules": [
     {
-      "description": "Hugo binary and the Hugo builder image must move together, or a local build and the container build diverge",
-      "groupName": "hugo",
-      "matchPackageNames": [
-        "gohugoio/hugo",
-        "hugomods/hugo"
-      ]
-    },
-    {
-      "description": "Caddy runtime image",
-      "groupName": "caddy",
-      "matchPackageNames": [
-        "caddy"
-      ]
-    },
-    {
-      "description": "Blowfish is semver-tagged, so it needs no special scheduling; group it so the theme moves in one pull request. The regex covers every major module path (/v2, /v3, ...), so a major bump stays in the group",
-      "groupName": "blowfish",
-      "matchPackageNames": [
-        "/^github\\.com/nunocoracao/blowfish(/v\\d+)?$/"
-      ]
+      "description": "Tooling (mise tools, prek hooks, CI actions) moves in one pull request. Placed before the applicatif group, which wins for Hugo although mise.toml declares it",
+      "matchManagers": [
+        "mise",
+        "pre-commit",
+        "github-actions"
+      ],
+      "groupName": "outillage"
     },
     {
       "description": "GitHub Actions are pinned to a commit SHA; keep the readable tag comment in sync",
       "matchManagers": [
         "github-actions"
       ],
-      "groupName": "github-actions",
       "pinDigests": true
+    },
+    {
+      "description": "What the site is built and served with moves in one pull request: Hugo (the mise binary and the builder image must move together, or a local build and the container build diverge), the Caddy runtime image and the Blowfish theme. The Blowfish regex covers every major module path (/v2, /v3, ...)",
+      "groupName": "applicatif",
+      "matchPackageNames": [
+        "gohugoio/hugo",
+        "hugomods/hugo",
+        "caddy",
+        "/^github\\.com/nunocoracao/blowfish(/v\\d+)?$/"
+      ]
     },
     {
       "description": "The blog's own artifacts are published by release.yml, never by Renovate",
