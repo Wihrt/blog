@@ -140,7 +140,7 @@ jobs:
             echo "::error::Rewrite did not take effect (still '$updated')."
             exit 1
           fi
-          if ! grep -B2 -F "\"$VERSION\"" "$HOMELAB_FILE" | grep -q '# renovate:'; then
+          if ! grep -q '# renovate:' < <(grep -B2 -F "\"$VERSION\"" "$HOMELAB_FILE"); then
             echo "::warning::The renovate comment above the blog chart version appears to have been lost."
           fi
 

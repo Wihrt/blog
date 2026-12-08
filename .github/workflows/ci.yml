@@ -304,7 +304,7 @@ jobs:
             check "$post" 200
             echo "Article serving confirmed on $post"
           fi
-          curl -sI http://localhost:8080/ | grep -qi '^x-content-type-options: nosniff' \
+          grep -qi '^x-content-type-options: nosniff' < <(curl -sI http://localhost:8080/) \
             || { echo "::error::security headers missing"; fail=1; }
 
           # The immutable matcher in the Caddyfile lists theme-specific asset
@@ -316,7 +316,7 @@ jobs:
           if [ -z "$asset" ]; then
             echo "::error::No fingerprinted asset found on the home page"
             fail=1
-          elif ! curl -sI "http://localhost:8080$asset" | grep -qi 'cache-control:.*immutable'; then
+          elif ! grep -qi 'cache-control:.*immutable' < <(curl -sI "http://localhost:8080$asset"); then
             echo "::error::$asset is not served with an immutable Cache-Control header"
             curl -sI "http://localhost:8080$asset" | grep -i cache-control || true
             fail=1
