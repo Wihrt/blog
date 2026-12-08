@@ -1,0 +1,68 @@
+---
+name: External links
+
+# The whole site's external links, once a week. Pull requests only check the
+# posts they change (ci.yml): a full pass is about 4,000 unique URLs and takes
+# over ten minutes when the cache has expired, which is fine here and was not
+# in front of every merge. A report, never a failure: see ci.yml for why.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links-weekly
+  cancel-in-progress: false
+
+env:
+  MISE_YES: "1"
+
+jobs:
+  external-links:
+    name: Report unreachable external links
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5
+        with:
+          cache: true
+
+      - name: Cache Hugo modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cache/hugo_cache
+            ~/go/pkg/mod
+          key: hugo-mod-${{ runner.os }}-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            hugo-mod-${{ runner.os }}-
+
+      - name: Build
+        run: mise run build
+
+      - name: Cache external link results
+        # Saved on main, so the pull request checks can restore it too.
+        if: always()
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .lycheecache
+          key: lychee-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            lychee-
+
+      - name: Report unreachable external links
+        continue-on-error: true
+        run: |
+          {
+            echo "## External links"
+            echo
+            echo '```'
+            mise run links:external 2>&1 | tail -80
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
