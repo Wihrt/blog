@@ -12,8 +12,12 @@ name: Guard
 # Branch protection requires this check, so it fails closed: no green run, no
 # merge.
 
+# pull_request, not pull_request_target: since 2026-12-03 GitHub restricts
+# pull_request_target on public repositories by default and every run ended in
+# startup_failure, which blocked every merge. Automated branches live in this
+# repository (no forks), so pull_request still gets a write token.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
     branches: [main]
 
@@ -68,8 +72,7 @@ jobs:
           echo "Author '$ACTOR' (association '$ASSOCIATION') on '$HEAD_REF' -> profile '$profile'."
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        # pull_request_target runs with repository secrets, so the untrusted
-        # head is only ever read as data: nothing from the branch is executed.
+        # The head is only ever read as data: nothing from the branch is executed.
         with:
           fetch-depth: 0
 
@@ -134,7 +137,7 @@ jobs:
           # The squash commit takes the pull request title, and cog derives the
           # version from it. A non-conventional title would publish a build
           # under the wrong version, or none at all.
-          if ! printf '%s' "$TITLE" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .{5,}'; then
+          if ! grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .{5,}' <<<"$TITLE"; then
             echo "::error::Pull request title must be a conventional commit, e.g. 'feat(content): add a post about Cilium'."
             echo "Got: $TITLE"
             exit 1
