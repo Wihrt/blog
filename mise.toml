@@ -15,7 +15,7 @@ cosign = "3.1.6"
 yq = "4.54.3"
 yamlfmt = "0.21.0"
 cocogitto = "7.0.0"
-prek = "0.5.12"
+prek = "0.6.0"
 uv = "0.13.13"
 
 [env]
